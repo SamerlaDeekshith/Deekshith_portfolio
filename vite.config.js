@@ -4,6 +4,6 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/Deeskith_Protofolio/',
+  base: process.env.VERCEL ? '/' : '/Deeskith_Protofolio/',
   plugins: [react(), tailwindcss()],
 })
