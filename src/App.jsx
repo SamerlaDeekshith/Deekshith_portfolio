@@ -3,6 +3,7 @@ import NetflixPreloader from './components/NetflixPreloader';
 import CustomCursor from './components/CustomCursor';
 import Hero from './components/Hero';
 import About from './components/About';
+import Experience from './components/Experience';
 import Expertise from './components/Expertise';
 import Skills from './components/Skills';
 import Certifications from './components/Certifications';
@@ -24,6 +25,7 @@ function App() {
       {/* Portfolio Sections */}
       <Hero />
       <About />
+      <Experience />
       <Expertise />
       <Skills />
       <Certifications />

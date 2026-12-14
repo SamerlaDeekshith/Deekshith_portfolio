@@ -44,7 +44,7 @@ const projectsData = [
 		tags: ['Pega', 'Workflow', 'Low-Code', 'Automation'],
 		match: '97%',
 		episode: 'S01 E04',
-		githubUrl: 'https://github.com/SamerlaDeekshith/Movie-Ticket-Booking-',
+		githubUrl: 'https://github.com/SamerlaDeekshith/Movie-Ticket-Booking-.git',
 	},
 ];
 

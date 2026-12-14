@@ -12,6 +12,8 @@ const Contact = () => {
     message: '',
     permission: false
   });
+  const [isSending, setIsSending] = useState(false);
+  const [statusMessage, setStatusMessage] = useState('');
 
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -31,18 +33,47 @@ const Contact = () => {
   };
 
   // Handle form submission logic
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!formData.permission) {
-      alert("Please accept the contact permission checkbox.");
+      alert('Please accept the contact permission checkbox.');
       return;
     }
 
-    console.log("Form Data Submitted Successfully:", formData);
-    alert(`Thanks ${formData.firstName}! Message captured successfully.`);
-    
-    setFormData({ firstName: '', lastName: '', email: '', message: '', permission: false });
+    setIsSending(true);
+    setStatusMessage('');
+
+    try {
+      const submission = new FormData();
+      submission.append('first_name', formData.firstName);
+      submission.append('last_name', formData.lastName);
+      submission.append('email', formData.email);
+      submission.append('message', formData.message);
+      submission.append('_subject', `Portfolio message from ${formData.firstName} ${formData.lastName}`);
+      submission.append('_template', 'table');
+      submission.append('_captcha', 'false');
+      submission.append('_replyto', formData.email);
+
+      const response = await fetch('https://formsubmit.co/ajax/samerladeekshith@gmail.com', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: submission,
+      });
+
+      const result = await response.json();
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || 'Unable to send message');
+      }
+
+      setStatusMessage(`Thanks ${formData.firstName}! Your message has been sent.`);
+      setFormData({ firstName: '', lastName: '', email: '', message: '', permission: false });
+    } catch (error) {
+      setStatusMessage('There was a problem sending your message. Please try again later.');
+      console.error('Error submitting form:', error);
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -171,8 +202,9 @@ const Contact = () => {
                   <button 
                     type="submit" 
                     className="px-8 py-3.5 rounded bg-red-600 text-white font-bold uppercase tracking-widest text-xs flex items-center justify-center gap-3 hover:bg-red-700 transition-all duration-300 group whitespace-nowrap shadow-[0_0_20px_rgba(229,9,20,0.6)] hover:scale-105"
+                    disabled={isSending}
                   >
-                    Send Message
+                    {isSending ? 'Sending...' : 'Send Message'}
                     <svg className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                     </svg>
@@ -180,6 +212,13 @@ const Contact = () => {
                 </div>
               </div>
             </div>
+
+            {/* Status Message */}
+            {statusMessage && (
+              <div className={`mt-4 text-center text-sm font-medium ${statusMessage.startsWith('Thanks') ? 'text-green-400' : 'text-red-400'}`}>
+                {statusMessage}
+              </div>
+            )}
           </form>
 
         </motion.div>
